@@ -1,0 +1,9 @@
+import { EquipmentStatus, EquipmentType } from '../equipments.data';
+
+export class CreateEquipmentDto {
+  name: string;
+  type: EquipmentType;
+  status: EquipmentStatus;
+  pricePerDay: number;
+  year: number;
+}

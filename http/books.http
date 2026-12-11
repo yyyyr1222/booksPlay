@@ -1,0 +1,54 @@
+@host = http://localhost:3000/v1
+
+### 200
+GET {{host}}/books?page=1&limit=3
+### 200 กรองตามหมวด programming
+GET {{host}}/books?category=programming
+### 400 page
+GET {{host}}/books?page=0
+### 400 limit
+GET {{host}}/books?limit=100
+### 400 category
+GET {{host}}/books?category=unknown
+### 400 q ว่าง
+GET {{host}}/books/search?q=
+### 400 ไม่ส่ง title และ price ติดลบ
+POST {{host}}/books
+Content-Type: application/json
+
+{ "author": "ผู้ทดสอบ", "category": "ai", "price": -1, "year": 2567 }
+
+### 201 id ที่แอบส่งถูกตัดทิ้ง
+POST {{host}}/books
+Content-Type: application/json
+
+{ "id": 1, "title": "ทดสอบ", "author": "ผู้ทดสอบ", "category": "ai", "price": 300, "year": 2567 }
+
+### 400 body ว่าง
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### 400 คีย์แปลกปลอม
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{ "id": 99 }
+
+### 200
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{ "price": 250 }
+
+### 200
+GET {{host}}/books/3
+### 400
+GET {{host}}/books/abc
+### 404
+GET {{host}}/books/99
+### 204
+DELETE {{host}}/books/3
+### 204 ลบรายการที่ 1
+DELETE {{host}}/books/1

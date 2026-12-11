@@ -1,0 +1,42 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการอาหารทั้งหมดแบบแบ่งหน้า (คาดหวัง 200 OK)
+GET {{host}}/menus?page=1&limit=5
+
+### 2. กรองตาม shop และ maxPrice พร้อมกัน (คาดหวัง 200 OK)
+GET {{host}}/menus?shop=ร้านป้าศรีอาหารตามสั่ง&maxPrice=65
+
+### 3. ค้นหาจากชื่ออาหารและชื่อร้าน (คาดหวัง 200 OK)
+GET {{host}}/menus/search?q=กาแฟ
+
+### 4. อ่านรายการอาหารรายตัว รหัส 1 (คาดหวัง 200 OK)
+GET {{host}}/menus/1
+
+### 5. สร้างรายการอาหารใหม่ (คาดหวัง 201 Created)
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวมันไก่ต้ม",
+  "shop": "ร้านข้าวมันไก่เฮียตี๋",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 1
+}
+
+### 6. แก้ไขราคาอาหารรหัส 11 (คาดหวัง 200 OK)
+PATCH {{host}}/menus/11
+Content-Type: application/json
+
+{
+  "price": 55
+}
+
+### 7. ลบรายการอาหารรหัส 11 (คาดหวัง 204 No Content)
+DELETE {{host}}/menus/11
+
+### 8. กรณีผิดพลาด: maxPrice ติดลบ (คาดหวัง 400 Bad Request)
+GET {{host}}/menus?maxPrice=-10
+
+### 9. กรณีผิดพลาด: ไม่พบรายการอาหารรหัส 99 (คาดหวัง 404 Not Found)
+GET {{host}}/menus/99

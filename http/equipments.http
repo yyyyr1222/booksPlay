@@ -1,0 +1,42 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการอุปกรณ์ทั้งหมดแบบแบ่งหน้า (คาดหวัง 200 OK)
+GET {{host}}/equipments?page=1&limit=3
+
+### 2. กรองตาม type และ status พร้อมกัน (คาดหวัง 200 OK)
+GET {{host}}/equipments?type=sensor&status=available
+
+### 3. ค้นหาจากชื่ออุปกรณ์ (คาดหวัง 200 OK)
+GET {{host}}/equipments/search?q=sony
+
+### 4. อ่านอุปกรณ์รายตัว รหัส 1 (คาดหวัง 200 OK)
+GET {{host}}/equipments/1
+
+### 5. สร้างรายการอุปกรณ์ใหม่ (คาดหวัง 201 Created)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Nikon Z8 Camera",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 1200,
+  "year": 2568
+}
+
+### 6. แก้ไขสถานะอุปกรณ์รหัส 11 (คาดหวัง 200 OK)
+PATCH {{host}}/equipments/11
+Content-Type: application/json
+
+{
+  "status": "borrowed"
+}
+
+### 7. ลบอุปกรณ์รหัส 11 (คาดหวัง 204 No Content)
+DELETE {{host}}/equipments/11
+
+### 8. กรณีผิดพลาด: type ไม่อยู่ในรายการที่กำหนด (คาดหวัง 400 Bad Request)
+GET {{host}}/equipments?type=drone
+
+### 9. กรณีผิดพลาด: ไม่พบอุปกรณ์รหัส 99 (คาดหวัง 404 Not Found)
+GET {{host}}/equipments/99

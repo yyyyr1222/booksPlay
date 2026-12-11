@@ -1,0 +1,79 @@
+@host = http://localhost:3000/v1
+
+### 1. อ่านรายการจองทั้งหมดแบบแบ่งหน้า (คาดหวัง 200 OK)
+GET {{host}}/bookings?page=1&limit=4
+
+### 2. กรองตาม room และ date พร้อมกัน (คาดหวัง 200 OK)
+GET {{host}}/bookings?room=R301&date=2026-12-01
+
+### 3. ค้นหาจากชื่อผู้จอง (คาดหวัง 200 OK)
+GET {{host}}/bookings/search?q=สมชาย
+
+### 4. อ่านรายการจองรายตัว รหัส 1 (คาดหวัง 200 OK)
+GET {{host}}/bookings/1
+
+### 5. สร้างรายการจองใหม่ (คาดหวัง 201 Created)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R402",
+  "bookedBy": "สุภาพร แสงทอง",
+  "date": "2026-12-10",
+  "startHour": 10,
+  "hours": 2
+}
+
+### 6. แก้ไขจำนวนชั่วโมงของรหัส 11 (คาดหวัง 200 OK)
+PATCH {{host}}/bookings/11
+Content-Type: application/json
+
+{
+  "hours": 3
+}
+
+### 7. ลบรายการจองรหัส 11 (คาดหวัง 204 No Content)
+DELETE {{host}}/bookings/11
+
+### 8. กรณีผิดพลาด: date ไม่ตรงรูปแบบ YYYY-MM-DD (คาดหวัง 400 Bad Request)
+GET {{host}}/bookings?date=01-12-2026
+
+### 9. กรณีผิดพลาด: startHour อยู่นอกช่วง 8-18 (คาดหวัง 400 Bad Request)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R402",
+  "bookedBy": "สุภาพร แสงทอง",
+  "date": "2026-12-10",
+  "startHour": 20,
+  "hours": 2
+}
+
+
+### 10. วันที่ไม่มีจริง (400)
+GET {{host}}/bookings?date=2026-02-31
+
+### 11. จบเกิน 20:00 (400)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{ "room": "R301", "bookedBy": "ทดสอบ", "date": "2026-12-10", "startHour": 18, "hours": 3 }
+
+### 12. PATCH ว่าง (400)
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{}
+
+### 13. แอบแก้ id (400)
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{ "id": 99 }
+
+### 14. room ผิด (400)
+GET {{host}}/bookings?room=R999
+
+### 15. limit เกิน (400)
+GET {{host}}/bookings?limit=100
